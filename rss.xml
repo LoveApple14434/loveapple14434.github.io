@@ -8,9 +8,18 @@
     </description>
     <language>zh</language>
     <copyright>All rights reserved 2026, LoveApple14434</copyright>
-    <lastBuildDate>Sun, 13 Dec 2026 16:13:50 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 07:52:08 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <atom:link href="https://loveapple.space/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>论文笔记（十一）：实时感知-调控的自适应超表面</title>
+      <link>https://loveapple.space/blog/article-note-11/</link>
+      <description>介绍一种发表于《Advanced Optical Materials》的智能超表面，采用石墨烯与变容管复合架构，实现透射/吸收模式及幅频自适应调控；结合正交超宽带天线、RF传感与MCU/FPGA闭环感知，并在微波暗室完成多频点功率切换验证。</description>
+      <author>LoveApple14434</author>
+      <category domain="https://loveapple.space/blog/tags/EE/">EE</category>
+      <category domain="https://loveapple.space/blog/tags/%E8%AE%BA%E6%96%87%E7%AC%94%E8%AE%B0/">论文笔记</category>
+      <pubDate>Tue, 22 Dec 2026 07:49:28 GMT</pubDate>
+    </item>
     <item>
       <title>论文笔记（十）：无源准环形器实现的反射放大器超表面</title>
       <link>https://loveapple.space/blog/article-note-10/</link>
