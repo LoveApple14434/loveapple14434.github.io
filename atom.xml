@@ -12,11 +12,26 @@
     <![CDATA[开源技术实践者 & 射频电子新人 | LoveApple14434 的个人领地 | 一条爱苹果的水煮鱼。深度分享射频/微波、业余无线电硬核技术笔记，开源项目技术实践以及博客网站建设经验，IT侠笔记本维修随录，兼谈NJU校园趣闻与水煮鱼的生活思考。探索技术前沿，记录成长点滴。]]>
   </subtitle>
   <title>LoveApple14434的主页</title>
-  <updated>2026-12-22T07:52:08.262Z</updated>
+  <updated>2026-12-22T08:20:06.932Z</updated>
   <entry>
     <author>
       <name>LoveApple14434</name>
     </author>
+    <category term="鱼论" scheme="https://loveapple.space/blog/categories/%E9%B1%BC%E8%AE%BA/"/>
+    <category term="EE" scheme="https://loveapple.space/blog/tags/EE/"/>
+    <category term="杂谈" scheme="https://loveapple.space/blog/tags/%E6%9D%82%E8%B0%88/"/>
+    <id>https://loveapple.space/blog/eetv-3/</id>
+    <link href="https://loveapple.space/blog/eetv-3/"/>
+    <published>2026-12-22T08:18:05.000Z</published>
+    <summary>这篇博客结合电子信息学习经历，分享AI尚不强大时的学习心得：信号处理要理解傅里叶变换并重视实验调试；嵌入式与消费电子重选型、调试和行动力；微电子重读论文与快速学习；集成电路重流片；最后给出爱好、锻炼、社交、输出等通用建议。</summary>
+    <title>EETV（3）在AI还不那么强大的那些年，我学了什么</title>
+    <updated>2026-12-22T08:20:06.932Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>LoveApple14434</name>
+    </author>
+    <category term="寄术" scheme="https://loveapple.space/blog/categories/%E5%AF%84%E6%9C%AF/"/>
     <category term="EE" scheme="https://loveapple.space/blog/tags/EE/"/>
     <category term="论文笔记" scheme="https://loveapple.space/blog/tags/%E8%AE%BA%E6%96%87%E7%AC%94%E8%AE%B0/"/>
     <id>https://loveapple.space/blog/article-note-11/</id>
@@ -24,7 +39,7 @@
     <published>2026-12-22T07:49:28.000Z</published>
     <summary>介绍一种发表于《Advanced Optical Materials》的智能超表面，采用石墨烯与变容管复合架构，实现透射/吸收模式及幅频自适应调控；结合正交超宽带天线、RF传感与MCU/FPGA闭环感知，并在微波暗室完成多频点功率切换验证。</summary>
     <title>论文笔记（十一）：实时感知-调控的自适应超表面</title>
-    <updated>2026-12-22T07:52:08.262Z</updated>
+    <updated>2026-12-22T08:20:19.276Z</updated>
   </entry>
   <entry>
     <author>
