@@ -8,9 +8,19 @@
     </description>
     <language>zh</language>
     <copyright>All rights reserved 2026, LoveApple14434</copyright>
-    <lastBuildDate>Tue, 22 Dec 2026 08:20:06 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 10:07:57 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <atom:link href="https://loveapple.space/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>SDR入门：RTL-SDR与PlutoSDR</title>
+      <link>https://loveapple.space/blog/sdr-rtl-pluto/</link>
+      <description>本文介绍SDR入门：说明软件定义无线电概念，讲解Windows下GNU Radio的安装方式（Radioconda或conda环境），并分别介绍RTL-SDR的Zadig驱动替换、OsmoSDR/SoapySDR支持与GRC验证，以及PlutoSDR驱动安装和IIO URI连接验证。</description>
+      <author>LoveApple14434</author>
+      <category domain="https://loveapple.space/blog/categories/%E5%AF%84%E6%9C%AF/">寄术</category>
+      <category domain="https://loveapple.space/blog/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/">开源项目</category>
+      <category domain="https://loveapple.space/blog/tags/SDR/">SDR</category>
+      <pubDate>Wed, 23 Dec 2026 10:07:22 GMT</pubDate>
+    </item>
     <item>
       <title>EETV（3）在AI还不那么强大的那些年，我学了什么</title>
       <link>https://loveapple.space/blog/eetv-3/</link>

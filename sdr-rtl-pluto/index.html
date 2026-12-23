@@ -1,0 +1,454 @@
+<!DOCTYPE html><html lang="zh" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>SDR入门：RTL-SDR与PlutoSDR | LoveApple14434的主页</title><meta name="author" content="LoveApple14434"><meta name="copyright" content="LoveApple14434"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="本文介绍SDR入门：说明软件定义无线电概念，讲解Windows下GNU Radio的安装方式（Radioconda或conda环境），并分别介绍RTL-SDR的Zadig驱动替换、OsmoSDR&#x2F;SoapySDR支持与GRC验证，以及PlutoSDR驱动安装和IIO URI连接验证。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SDR入门：RTL-SDR与PlutoSDR">
+<meta property="og:url" content="https://loveapple.space/blog/sdr-rtl-pluto/">
+<meta property="og:site_name" content="LoveApple14434的主页">
+<meta property="og:description" content="本文介绍SDR入门：说明软件定义无线电概念，讲解Windows下GNU Radio的安装方式（Radioconda或conda环境），并分别介绍RTL-SDR的Zadig驱动替换、OsmoSDR&#x2F;SoapySDR支持与GRC验证，以及PlutoSDR驱动安装和IIO URI连接验证。">
+<meta property="og:locale">
+<meta property="og:image" content="https://loveapple.space/img-api/random-image?283">
+<meta property="article:published_time" content="2026-12-23T10:07:22.000Z">
+<meta property="article:modified_time" content="2026-12-23T10:07:57.447Z">
+<meta property="article:author" content="LoveApple14434">
+<meta property="article:tag" content="SDR">
+<meta property="article:tag" content="开源项目">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://loveapple.space/img-api/random-image?283"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "SDR入门：RTL-SDR与PlutoSDR",
+  "url": "https://loveapple.space/blog/sdr-rtl-pluto/",
+  "image": "https://loveapple.space/img-api/random-image?283",
+  "datePublished": "2026-12-23T10:07:22.000Z",
+  "dateModified": "2026-12-23T10:07:57.447Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "LoveApple14434",
+      "url": "https://loveapple.space/blog"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/blog/img/machinist.jpg"><link rel="canonical" href="https://loveapple.space/blog/sdr-rtl-pluto/"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//www.google-analytics.com" crossorigin=""/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/blog/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.min.css" media="print" onload="this.media='all'"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', 'ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script async="async" src="https://www.googletagmanager.com/gtag/js?id=G-S7TKJ52XWZ"></script><script>window.dataLayer = window.dataLayer || []
+function gtag(){dataLayer.push(arguments)}
+gtag('js', new Date())
+gtag('config', 'G-S7TKJ52XWZ')
+btf.addGlobalFn('pjaxComplete', () => {
+  gtag('config', 'G-S7TKJ52XWZ', {'page_path': window.location.pathname})
+}, 'google_analytics')
+</script><script>const GLOBAL_CONFIG = {
+  root: '/blog/',
+  algolia: undefined,
+  localSearch: {"path":"/blog/search.json","preload":true,"top_n_per_article":1,"unescape":true,"languages":{"hits_empty":"No results found for: ${query}","hits_stats":"${hits} articles found"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: 'Copy Successful',
+    error: 'Copy Failed',
+    noSupport: 'Browser Not Supported'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: 'days',
+  dateSuffix: {
+    just: 'Just now',
+    min: 'minutes ago',
+    hour: 'hours ago',
+    day: 'days ago',
+    month: 'months ago'
+  },
+  copyright: undefined,
+  lightbox: 'fancybox',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: 'Load More'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: 'SDR入门：RTL-SDR与PlutoSDR',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><meta name="baidu-site-verification" content="codeva-n0DdceBbXS" /><link rel="stylesheet" href=" /css/fonts.css" /><link rel="stylesheet" href=" /css/iconfont.css" /><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css" /><meta name="generator" content="Hexo 8.1.2"><style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style><link rel="alternate" href="/blog/atom.xml" title="LoveApple14434的主页" type="application/atom+xml">
+<link rel="alternate" href="/blog/rss.xml" title="LoveApple14434的主页" type="application/rss+xml">
+</head><body><div id="web_bg" style="background: pink;"></div><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/blog/img/machinist.jpg" onerror="this.onerror=null;this.src='/blog/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/blog/archives/"><div class="headline">Articles</div><div class="length-num">79</div></a><a href="/blog/tags/"><div class="headline">Tags</div><div class="length-num">70</div></a><a href="/blog/categories/"><div class="headline">Categories</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/blog/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/blog/categories/"><i class="fa-fw fa-solid fa-layer-group"></i><span> Category</span></a></div><div class="menus_item"><a class="site-page" href="/blog/../ba4uhi/"><i class="fa-fw fa fa-tower-broadcast"></i><span> QSL</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-gamepad"></i><span> Features</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/blog/Draw/"><i class="fa-fw fa fa-paint-brush"></i><span> DrawBoard</span></a></li><li><a class="site-page child" href="/blog/mine-sweeper/"><i class="fa-fw fas fa-bomb"></i><span> Mine-Sweeper Records</span></a></li><li><a class="site-page child" href="/blog/../img-api/"><i class="fa-fw fa fa-image"></i><span> Image-API</span></a></li><li><a class="site-page child" href="/blog/../kana/"><i class="fa-fw fas fa-torii-gate"></i><span> Kana</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/blog/link/"><i class="fa-fw fa fa-link"></i><span> Link List</span></a></div><div class="menus_item"><a class="site-page" href="/blog/about"><i class="fa-fw fa-solid fa-circle-info"></i><span> About</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(https://loveapple.space/img-api/random-image?283);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/blog/"><span class="site-name">LoveApple14434的主页</span></a><a class="nav-page-title" href="/blog/"><span class="site-name">SDR入门：RTL-SDR与PlutoSDR</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  Back to Home</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> Search</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/blog/"><i class="fa-fw fas fa-home"></i><span> Home</span></a></div><div class="menus_item"><a class="site-page" href="/blog/categories/"><i class="fa-fw fa-solid fa-layer-group"></i><span> Category</span></a></div><div class="menus_item"><a class="site-page" href="/blog/../ba4uhi/"><i class="fa-fw fa fa-tower-broadcast"></i><span> QSL</span></a></div><div class="menus_item"><span class="site-page group"><i class="fa-fw fas fa-gamepad"></i><span> Features</span><i class="fas fa-chevron-down"></i></span><ul class="menus_item_child"><li><a class="site-page child" href="/blog/Draw/"><i class="fa-fw fa fa-paint-brush"></i><span> DrawBoard</span></a></li><li><a class="site-page child" href="/blog/mine-sweeper/"><i class="fa-fw fas fa-bomb"></i><span> Mine-Sweeper Records</span></a></li><li><a class="site-page child" href="/blog/../img-api/"><i class="fa-fw fa fa-image"></i><span> Image-API</span></a></li><li><a class="site-page child" href="/blog/../kana/"><i class="fa-fw fas fa-torii-gate"></i><span> Kana</span></a></li></ul></div><div class="menus_item"><a class="site-page" href="/blog/link/"><i class="fa-fw fa fa-link"></i><span> Link List</span></a></div><div class="menus_item"><a class="site-page" href="/blog/about"><i class="fa-fw fa-solid fa-circle-info"></i><span> About</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">SDR入门：RTL-SDR与PlutoSDR</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">Created</span><time class="post-meta-date-created" datetime="2026-12-23T10:07:22.000Z" title="Created 2026-12-23 18:07:22">2026-12-23</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">Updated</span><time class="post-meta-date-updated" datetime="2026-12-23T10:07:57.447Z" title="Updated 2026-12-23 18:07:57">2026-12-23</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/blog/categories/%E5%AF%84%E6%9C%AF/">寄术</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">Word Count:</span><span class="word-count">1.9k</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">Reading Time:</span><span>6mins</span></span><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">Post Views:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="SDR是什么？"><a href="#SDR是什么？" class="headerlink" title="SDR是什么？"></a>SDR是什么？</h2><p>SDR即Software Defined Radio软件定义无线电。与之相对的“硬件无线电”通常是有本振、混频、滤波、放大、各类检波与中频信号处理等一系列硬件模块组成的无线电收发机，而软件定义无线电则是仅把上/下变频过程留给硬件，将基带的信号处理完全数字化、软件化的无线电。</p>
+<h2 id="GNU-Radio"><a href="#GNU-Radio" class="headerlink" title="GNU Radio"></a>GNU Radio</h2><p>GNU Radio是一款开源的信号处理框架软件，主要面向信号处理系统仿真以及软件无线电应用开发，提供了图形化、模块化的设计方式便于上手的同时，也保留了非常强大的信号处理灵活性，可以实现几乎任何调制解调方案。</p>
+<h3 id="在-Windows-上安装-GNU-Radio"><a href="#在-Windows-上安装-GNU-Radio" class="headerlink" title="在 Windows 上安装 GNU Radio"></a>在 Windows 上安装 GNU Radio</h3><h4 id="如果你不用python"><a href="#如果你不用python" class="headerlink" title="如果你不用python"></a>如果你不用python</h4><p>如果你确信你不需要在这台电脑上做比较深入的python开发或应用，那你可以选择最简单的 GNU Radio 安装方式：图形化安装。直接访问<a target="_blank" href="https://github.com/radioconda/radioconda-installer/releases/" rel="external nofollow noreferrer noopener">radioconda发布页面</a>，选择最新版本的exe安装包下载安装即可。安装完成之后，开始菜单会出现“GNU Radio Companion”（即GRC）的快捷方式，点击即可启动图形化设计页面。</p>
+<h4 id="如果你要用python"><a href="#如果你要用python" class="headerlink" title="如果你要用python"></a>如果你要用python</h4><p>如果你以后还要自己使用python做一些事情，那么默认的图形化安装包就有一个很大的问题了：它会默认把包安装在base环境中，不利于分环境管理。如果你已经安装了 Anaconda 或 Miniconda，或者更倾向于自己管理 conda 环境，那么更推荐手动创建环境来安装 GNU Radio。</p>
+<p>（推荐方式）如果想获得与 Radioconda 类似的一整套软件，可以直接创建 Radioconda 环境：</p>
+<figure class="highlight pwsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">conda create <span class="literal">-n</span> radioconda <span class="literal">-c</span> conda<span class="literal">-forge</span> <span class="literal">-c</span> ryanvolz <span class="literal">--only-deps</span> radioconda</span><br></pre></td></tr></table></figure>
+
+<p>如果不想安装一整套 Radioconda 套件，而想更精细地管理自己所安装的软件包，也可以选择最小化安装方式：</p>
+<ol start="0">
+<li>如果你已经安装过任意一版的 <code>conda</code> 环境，那么可以直接跳转到下一步。如果还没有 <code>conda</code>，官方推荐安装轻量级的 Miniforge，它默认配置好了 conda-forge 软件源。从 Miniforge 的 GitHub 页面下载 Windows 安装程序并安装。</li>
+<li>创建并激活环境：打开 Miniforge Prompt（或 Anaconda Prompt），运行以下命令： <figure class="highlight pwsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conda create <span class="literal">-n</span> gnuradio <span class="literal">-c</span> conda<span class="literal">-forge</span></span><br><span class="line">conda activate gnuradio</span><br></pre></td></tr></table></figure>
+ 这里的<code>gnuradio</code>是环境的名称，你也可以根据你的计划安排不同的名称。</li>
+<li>安装 GNU Radio包： <figure class="highlight pwsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">conda install <span class="literal">-c</span> conda<span class="literal">-forge</span> gnuradio</span><br></pre></td></tr></table></figure></li>
+</ol>
+<p>之后每次使用前，都需要先执行 conda activate gnuradio（或你创建的环境名），然后再运行 gnuradio-companion 或其他 GNU Radio 程序。</p>
+<blockquote>
+<p>注意：在 Windows 的 conda 环境中，避免使用 pip 来安装 GNU Radio。Windows 下 pip 分发的 GNU Radio 包可能缺少完整的启动依赖和脚本，容易导致命令无法识别等问题。如果 conda 安装不完整，应优先使用 conda install 而非 pip 来补全。</p>
+</blockquote>
+<h2 id="RTL-SDR"><a href="#RTL-SDR" class="headerlink" title="RTL-SDR"></a>RTL-SDR</h2><p>SDR入门时最容易接触到的新手硬件就是RTL-SDR了，在众多SDR设备中，RTL-SDR最明显的优点就是便宜。RTL-SDR 是基于 RTL2832U 芯片的低成本 USB 接收棒，最初是作为 DVB-T 数字电视接收器设计的。社区发现它可以将原始 I/Q 样本流直接输出给计算机，使其成为最普及的 SDR 入门硬件。它的优势是价格极低、软件生态支持广泛，但性能有限（如带宽通常约 2.4 MHz，频率范围有限）。</p>
+<h3 id="使用Zadig安装RTL-SDR驱动"><a href="#使用Zadig安装RTL-SDR驱动" class="headerlink" title="使用Zadig安装RTL-SDR驱动"></a>使用Zadig安装RTL-SDR驱动</h3><p>Windows 默认会尝试用 DVB-T 电视驱动接管 RTL-SDR，导致 GNU Radio 无法通过 libusb 访问设备。Zadig 的作用就是强制将设备的驱动替换为 WinUSB。</p>
+<p>操作流程：</p>
+<ol>
+<li>插入 RTL-SDR，确保它被 Windows 识别。</li>
+<li>下载并运行 Zadig（官网位于<a target="_blank" href="https://zadig.akeo.ie/" rel="external nofollow noreferrer noopener">zadig.akeo.ie</a>）。</li>
+<li>在 Zadig 菜单中勾选 Options → List All Devices，这样才能看到所有 USB 设备。</li>
+<li>在下拉列表中找到你的 RTL-SDR。它通常显示为 <code>Bulk-In, Interface (Interface 0)</code>，也可能带有 RTL2832U 字样。</li>
+<li>确认中间的目标驱动为 WinUSB，点击 Replace Driver（或 Install Driver）完成替换。</li>
+</ol>
+<h3 id="（Optional）安装-OsmoSDR-或-SoapySDR-驱动套件"><a href="#（Optional）安装-OsmoSDR-或-SoapySDR-驱动套件" class="headerlink" title="（Optional）安装 OsmoSDR 或 SoapySDR 驱动套件"></a>（Optional）安装 OsmoSDR 或 SoapySDR 驱动套件</h3><p>如果之前安装 GNU Radio 时是以 <code>radioconda</code> 全包安装形式安装的，那么会默认附带这两个驱动套件，无需你手动安装。如果你是以最小化形式安装的，那么可能需要额外安装这两个驱动套件（任选其一即可）。这两个驱动套件都可以用于将 RTL-SDR 连接到 GNU Radio 中.</p>
+<ul>
+<li>安装 GNU Radio 的 OsmoSDR 支持（gr-osmosdr）  <figure class="highlight pwsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conda activate [<span class="type">your</span> <span class="type">env</span> <span class="type">name</span>]</span><br><span class="line">conda install <span class="literal">-c</span> conda<span class="literal">-forge</span> gnuradio<span class="literal">-osmosdr</span></span><br></pre></td></tr></table></figure></li>
+<li>检查 GNU Radio 的 SoapySDR 支持（gr-soapy）  <figure class="highlight pwsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">conda activate [<span class="type">your</span> <span class="type">env</span> <span class="type">name</span>]</span><br><span class="line">conda list gnuradio<span class="literal">-soapy</span></span><br></pre></td></tr></table></figure>
+  如果能够列出此包，说明<code>gr-soapy</code>已经随<code>gnuradio</code>包作为依赖一起安装了。此时还要额外安装RTL-SDR对应的硬件支持模块：  <figure class="highlight pwsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">codna install <span class="literal">-c</span> conda<span class="literal">-forge</span> soapysdr<span class="literal">-module-rtlsdr</span></span><br></pre></td></tr></table></figure></li>
+</ul>
+<h3 id="验证"><a href="#验证" class="headerlink" title="验证"></a>验证</h3><p>一切就绪后，就可以在 GRC 中构建流图来验证安装成功了。</p>
+<p>首先启动 GRC 图形界面，按 <code>Ctrl+S</code> 为当前文件选择一个保存路径。</p>
+<blockquote>
+<p>注意：GNU Radio 仅支持路径中有英文字母/数字/下划线，并且<code>.grc</code>文件必须以英文字母开头！</p>
+</blockquote>
+<p>接下来按 <code>Ctrl+F</code> 搜索 <code>RTL</code>。如果安装了 <code>OsmoSDR</code>，那么应当可以搜索出 <code>RTL-SDR Source</code> 模块；如果安装了 <code>SoapySDR</code>，那么应当可以搜索出 <code>Soapy RTLSDR Source</code> 模块。将任意一个模块拖动到主画面中以应用。</p>
+<p>按 <code>Ctrl+F</code> 搜索 <code>sink</code>，找到一堆命名为 <code>QT GUI xxx Sink</code> 的模块，他们是用于在电脑屏幕上显示信号的模块，比如 <code>QT GUI Frequency Sink</code> 显示信号的频谱，<code>QT GUI Time Sink</code> 显示信号的时域波形（即示波器）等等。向主界面放置一个 Sink 模块，并与之前的 Source 模块相连接。</p>
+<p>在上方工具栏中，点击长得像禁止通行标志⛔的图标，可以查看当前信号流图的错误，根据错误提示修改流图以符合编译要求。点击运行▶️图标，即可运行当前信号流图。</p>
+<p><img src="/blog/sdr-rtl-pluto/RTL.png" alt="RTL-SDR"></p>
+<h2 id="PlutoSDR"><a href="#PlutoSDR" class="headerlink" title="PlutoSDR"></a>PlutoSDR</h2><p>上面提到的 RTL-SDR 是基于电视棒开发的廉价 SDR 设备，仅具有接收功能。SDR设备的世界中，最绕不开的芯片则是AD936x系列捷变频收发器。PlutoSDR 就是一款基于 Zynq7010 FPGA 与 AD936x 系列收发器的 SDR 设备。官方原型型号 ADALM-PLUTO 由 AD936x 系列的开发团队推出，最初定位是“个人口袋里的射频实验室”，功能十分强大，但价格也比 RTL-SDR 高出非常多，来到千元以上。国内有很多小厂也推出了 PlutoSDR 的各种兼容设备，相对要便宜一些。</p>
+<h3 id="驱动安装"><a href="#驱动安装" class="headerlink" title="驱动安装"></a>驱动安装</h3><p>无论是官方的 ADALM-PLUTO 原型，还是国内工作室卖的兼容型号，都需要安装 Windows 驱动使用。</p>
+<p><a target="_blank" href="https://wiki.analog.com/university/tools/pluto/drivers/windows" rel="external nofollow noreferrer noopener">ADI官方驱动下载</a></p>
+<p>驱动安装完成后，打开命令行，激活之前安装 GNU Radio 的环境，通过 <code>iio_info</code> 命令查看 PlutoSDR 设备的 uri 号。</p>
+<figure class="highlight pwsh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">(radioconda) <span class="built_in">PS</span> C:\Users\Harry&gt; iio_info <span class="literal">-s</span></span><br><span class="line">Available contexts:</span><br><span class="line">        <span class="number">0</span>: <span class="number">0456</span>:b673 (Analog Devices Inc. PlutoSDR (ADALM<span class="literal">-PLUTO</span>)), serial= [<span class="type">usb</span>:<span class="number">1.4</span><span class="type">.5</span>]</span><br></pre></td></tr></table></figure>
+
+<p>这里可以看到 uri 是 <code>usb:1.4.5</code>。每次插拔设备时，uri 号都可能发生变化，要记得进行检查。</p>
+<h3 id="验证-1"><a href="#验证-1" class="headerlink" title="验证"></a>验证</h3><p>同样在 GRC 中，搜索 <code>Pluto</code>，拖出一个 Source 模块到页面中，设置 <code>IIO context URI</code> 与 <code>LO Frequency</code>，然后连接到一个 Sink 模块，即可验证使用。</p>
+<p><img src="/blog/sdr-rtl-pluto/Pluto.png" alt="PlutoSDR"></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>Author: </span><span class="post-copyright-info"><a href="https://loveapple.space/blog">LoveApple14434</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>Link: </span><span class="post-copyright-info"><a href="https://loveapple.space/blog/sdr-rtl-pluto/">https://loveapple.space/blog/sdr-rtl-pluto/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>Copyright Notice: </span><span class="post-copyright-info">All articles on this blog are licensed under <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> unless otherwise stated.</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/blog/tags/%E5%BC%80%E6%BA%90%E9%A1%B9%E7%9B%AE/">开源项目</a><a class="post-meta__tags" href="/blog/tags/SDR/">SDR</a></div><div class="post-share"><div class="social-share" data-image="https://loveapple.space/img-api/random-image?283" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><div class="post-reward"><div class="reward-button"><i class="fas fa-qrcode"></i>要不要买点鱼食？</div><div class="reward-main"><ul class="reward-all"><li class="reward-item"><a href="/blog/img/wechat.jpg" target="_blank"><img class="post-qr-code-img" src="/blog/img/wechat.jpg" alt="wechat"/></a><div class="post-qr-code-desc">wechat</div></li><li class="reward-item"><a href="/blog/img/alipay.jpg" target="_blank"><img class="post-qr-code-img" src="/blog/img/alipay.jpg" alt="alipay"/></a><div class="post-qr-code-desc">alipay</div></li></ul></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/blog/eetv-3/" title="EETV（3）在AI还不那么强大的那些年，我学了什么"><img class="cover" src="https://loveapple.space/img-api/random-image?7999" onerror="onerror=null;src='/blog/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">Next</div><div class="info-item-2">EETV（3）在AI还不那么强大的那些年，我学了什么</div></div><div class="info-2"><div class="info-item-1">这篇博客结合电子信息学习经历，分享AI尚不强大时的学习心得：信号处理要理解傅里叶变换并重视实验调试；嵌入式与消费电子重选型、调试和行动力；微电子重读论文与快速学习；集成电路重流片；最后给出爱好、锻炼、社交、输出等通用建议。</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> Comments</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/blog/img/machinist.jpg" onerror="this.onerror=null;this.src='/blog/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">LoveApple14434</div><div class="author-info-description">技术实践 | 心得分享 | 开源生态<br>射频与微波 | 业余无线电<br>以及水煮鱼的生活记录！</div><div class="site-data"><a href="/blog/archives/"><div class="headline">Articles</div><div class="length-num">79</div></a><a href="/blog/tags/"><div class="headline">Tags</div><div class="length-num">70</div></a><a href="/blog/categories/"><div class="headline">Categories</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/LoveApple14434"><i class="fa-brands fa-github"></i><span>My GitHub profile</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>Announcement</span></div><div class="announcement_content">封面图片已全面迁移至个人摄影图集。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>Contents</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#SDR%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-number">1.</span> <span class="toc-text">SDR是什么？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#GNU-Radio"><span class="toc-number">2.</span> <span class="toc-text">GNU Radio</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9C%A8-Windows-%E4%B8%8A%E5%AE%89%E8%A3%85-GNU-Radio"><span class="toc-number">2.1.</span> <span class="toc-text">在 Windows 上安装 GNU Radio</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A6%82%E6%9E%9C%E4%BD%A0%E4%B8%8D%E7%94%A8python"><span class="toc-number">2.1.1.</span> <span class="toc-text">如果你不用python</span></a></li><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%A6%82%E6%9E%9C%E4%BD%A0%E8%A6%81%E7%94%A8python"><span class="toc-number">2.1.2.</span> <span class="toc-text">如果你要用python</span></a></li></ol></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#RTL-SDR"><span class="toc-number">3.</span> <span class="toc-text">RTL-SDR</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8Zadig%E5%AE%89%E8%A3%85RTL-SDR%E9%A9%B1%E5%8A%A8"><span class="toc-number">3.1.</span> <span class="toc-text">使用Zadig安装RTL-SDR驱动</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%EF%BC%88Optional%EF%BC%89%E5%AE%89%E8%A3%85-OsmoSDR-%E6%88%96-SoapySDR-%E9%A9%B1%E5%8A%A8%E5%A5%97%E4%BB%B6"><span class="toc-number">3.2.</span> <span class="toc-text">（Optional）安装 OsmoSDR 或 SoapySDR 驱动套件</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81"><span class="toc-number">3.3.</span> <span class="toc-text">验证</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#PlutoSDR"><span class="toc-number">4.</span> <span class="toc-text">PlutoSDR</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%A9%B1%E5%8A%A8%E5%AE%89%E8%A3%85"><span class="toc-number">4.1.</span> <span class="toc-text">驱动安装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E9%AA%8C%E8%AF%81-1"><span class="toc-number">4.2.</span> <span class="toc-text">验证</span></a></li></ol></li></ol></div></div></div></div></main><footer id="footer" style="background: pink;"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By LoveApple14434</span><span class="framework-info"><span>Framework </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>Theme </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.4.3</a></span></div><div class="footer_custom_text"><a href="https://icp.gov.moe/?keyword=20269505" target="_blank">萌ICP备20269505号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="Reading Mode"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="Toggle Between Light and Dark Mode"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="Toggle Between Single-column and Double-column"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="Settings"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="Table of Contents"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="Scroll to Comments"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="Back to Top"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/blog/js/utils.js"></script><script src="/blog/js/main.js"></script><script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui/dist/fancybox/fancybox.umd.min.js"></script><div class="js-pjax"><script>(() => {
+  const loadMathjax = () => {
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          renderActions: {
+            findScript: [10, doc => {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/)
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+                const text = document.createTextNode('')
+                node.parentNode.replaceChild(text, node)
+                math.start = {node: text, delim: '', n: 0}
+                math.end = {node: text, delim: '', n: 0}
+                doc.math.push(math)
+              }
+            }, '']
+          }
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax/es5/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.startup.document.state(0)
+      MathJax.texReset()
+      MathJax.typesetPromise()
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-input-position":"top"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'loveapple14434/loveapple14434.github.io',
+      'data-repo-id': 'R_kgDOLVLb7Q',
+      'data-category-id': 'DIC_kwDOLVLb7c4CzLc8',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">Search</span><span id="loading-status"></span><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  Loading Database</span></div><div class="search-wrap"><div id="local-search-input"><div class="local-search-box"><input class="local-search-box--input" placeholder="Search for Posts" type="text"/></div></div><hr/><div id="local-search-results"></div><div id="local-search-stats-wrap"></div></div></div><div id="search-mask"></div><script src="/blog/js/search/local-search.js"></script></div></div></body></html>
