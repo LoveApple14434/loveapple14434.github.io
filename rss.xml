@@ -8,17 +8,16 @@
     </description>
     <language>zh</language>
     <copyright>All rights reserved 2026, LoveApple14434</copyright>
-    <lastBuildDate>Wed, 30 Dec 2026 12:20:47 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 12:25:11 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <atom:link href="https://loveapple.space/blog/rss.xml" rel="self" type="application/rss+xml"/>
     <item>
-      <title>cst-multiple-version-management</title>
+      <title>CST Studio多版本兼容问题</title>
       <link>https://loveapple.space/blog/cst-multiple-version/</link>
-      <description>
-        <![CDATA[<p>起因是CST Studio仿真套件只能单向兼容，由高版本保存的文件无法在低版本中打开。过去主包一直跟实验室的米娜桑保持一直用的是2021版本，但是今年这个课程作业交上来大家有人用的是不同版本的，为了方便打开所以主包决定再装一个2026版本的。</p>
-<p>然而用了一两天之]]>
-      </description>
+      <description>讨论CST Studio电磁仿真软件的多版本兼容问题，如何通过指定license文件来在一台机器上同时授权安装多个版本的CST Studio？</description>
       <author>LoveApple14434</author>
+      <category domain="https://loveapple.space/blog/categories/%E5%AF%84%E6%9C%AF/">寄术</category>
+      <category domain="https://loveapple.space/blog/tags/EE/">EE</category>
       <pubDate>Wed, 30 Dec 2026 12:20:47 GMT</pubDate>
     </item>
     <item>
