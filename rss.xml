@@ -8,9 +8,17 @@
     </description>
     <language>zh</language>
     <copyright>All rights reserved 2026, LoveApple14434</copyright>
-    <lastBuildDate>Wed, 30 Dec 2026 12:25:33 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 14:07:16 GMT</lastBuildDate>
     <generator>Hexo</generator>
     <atom:link href="https://loveapple.space/blog/rss.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>水煮鱼的2026年度总结</title>
+      <link>https://loveapple.space/blog/2026-conclusion/</link>
+      <description>水煮鱼的2026年度总结：学业、社团、爱好、游历。</description>
+      <author>LoveApple14434</author>
+      <category domain="https://loveapple.space/blog/categories/%E9%B1%BC%E8%AE%BA/">鱼论</category>
+      <pubDate>Wed, 30 Dec 2026 14:06:13 GMT</pubDate>
+    </item>
     <item>
       <title>CST Studio多版本兼容问题</title>
       <link>https://loveapple.space/blog/cst-multiple-version/</link>
