@@ -12,7 +12,21 @@
     <![CDATA[开源技术实践者 & 射频电子新人 | LoveApple14434 的个人领地 | 一条爱苹果的水煮鱼。深度分享射频/微波、业余无线电硬核技术笔记，开源项目技术实践以及博客网站建设经验，IT侠笔记本维修随录，兼谈NJU校园趣闻与水煮鱼的生活思考。探索技术前沿，记录成长点滴。]]>
   </subtitle>
   <title>LoveApple14434的主页</title>
-  <updated>2026-12-24T12:32:25.611Z</updated>
+  <updated>2026-12-30T12:20:47.257Z</updated>
+  <entry>
+    <author>
+      <name>LoveApple14434</name>
+    </author>
+    <id>https://loveapple.space/blog/cst-multiple-version/</id>
+    <link href="https://loveapple.space/blog/cst-multiple-version/"/>
+    <published>2026-12-30T12:20:47.000Z</published>
+    <summary>
+      <![CDATA[<p>起因是CST Studio仿真套件只能单向兼容，由高版本保存的文件无法在低版本中打开。过去主包一直跟实验室的米娜桑保持一直用的是2021版本，但是今年这个课程作业交上来大家有人用的是不同版本的，为了方便打开所以主包决定再装一个2026版本的。</p>
+<p>然而用了一两天之]]>
+    </summary>
+    <title>cst-multiple-version-management</title>
+    <updated>2026-12-30T12:20:47.257Z</updated>
+  </entry>
   <entry>
     <author>
       <name>LoveApple14434</name>
